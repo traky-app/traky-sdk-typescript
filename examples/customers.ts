@@ -5,7 +5,7 @@ const page = await traky.customers.list({ limit: 5, types: ["CLIENT"] });
 console.log(page.pagination.limit, "por página");
 
 // Cédula: solo el número. El API consulta y guarda nombre y apellido.
-// Sin createContact, también crea el contacto SHIPPER.
+// Sin createContact, también crea el contacto CONSIGNEE (consignatario).
 const cedula: CustomerCreate = {
   identityType: "CEDULA",
   identityNumber: "1710034065",

@@ -548,7 +548,7 @@ export type CustomerWrite = {
  */
 export type CustomerCreate = CustomerWrite & {
   /**
-   * `true` o ausente: crea un contacto `SHIPPER` con los datos ya verificados.
+   * `true` o ausente: crea un contacto `CONSIGNEE` (consignatario) con los datos ya verificados.
    * `false`: crea solo el cliente.
    */
   createContact?: boolean;

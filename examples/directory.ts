@@ -11,7 +11,7 @@ if (!apiKey) {
 
 const traky = new Traky({ apiKey });
 
-// true o ausente: el API crea el contacto SHIPPER con el nombre verificado.
+// true o ausente: el API crea el contacto CONSIGNEE (consignatario) con el nombre verificado.
 const customerBody: CustomerCreate = {
   identityType: "PASSPORT",
   identityNumber: "A1234567",
