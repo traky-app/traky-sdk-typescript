@@ -9,14 +9,15 @@ import type {
   StatusWrite,
 } from "../types.js";
 
-/** Estados de la organización: paquete, envío, otro y flota. */
+/** Estados de la organización. Un estado puede estar en varias categorías. */
 export class StatusesResource {
   constructor(private readonly http: TrakyHttp) {}
 
   /**
    * Lista los estados.
    *
-   * Sin `query.category` devuelve todos: `package`, `shipment`, `other` y `fleet`.
+   * Sin `query.category` devuelve todos: `package`, `shipment`, `other`, `fleet`, `guide` y `consolidation`.
+   * Con `query.category` deja los estados cuya lista incluye ese valor.
    * Scope: `organization:read`, `packages:read` o `packages:write`.
    *
    * @param query - Categoría opcional.
@@ -45,7 +46,7 @@ export class StatusesResource {
   /**
    * Crea un estado.
    *
-   * El cuerpo es `StatusCreate`. `category` es `package`, `other` o `fleet`.
+   * El cuerpo es `StatusCreate`. `category` es un arreglo: `package`, `other`, `fleet`, `guide` o `consolidation`.
    * `shipment` ya no se puede crear. Sin `position` el API deja 1.
    * Scope: `packages:write` o `organization:read`.
    *
@@ -59,7 +60,8 @@ export class StatusesResource {
   /**
    * Actualiza un estado. Solo hace falta enviar los campos que cambian.
    *
-   * El cuerpo es `StatusWrite`. `warehouseId` o `locationId` en `null` quita el vínculo.
+   * El cuerpo es `StatusWrite`. `category`, si se envía, reemplaza la lista completa.
+   * `warehouseId` o `locationId` en `null` quita el vínculo.
    * Scope: `packages:write` o `organization:read`.
    *
    * @param id - Id del estado.

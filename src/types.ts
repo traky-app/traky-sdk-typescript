@@ -9,19 +9,26 @@ export type Organization = {
   organizationId: string | null;
 };
 
-/** Categorías de estado. Sin filtro, `statuses.list()` devuelve las cuatro. */
-export const STATUS_CATEGORIES = ["package", "shipment", "other", "fleet"] as const;
+/** Categorías de estado. Sin filtro, `statuses.list()` devuelve las seis. */
+export const STATUS_CATEGORIES = [
+  "package",
+  "shipment",
+  "other",
+  "fleet",
+  "guide",
+  "consolidation",
+] as const;
 
 export type StatusCategory = (typeof STATUS_CATEGORIES)[number];
 
-/** Estado de paquete, envío, otro o flota. `label` es el nombre visible. */
+/** Estado. `label` es el nombre visible. `category` es la lista de categorías. */
 export type Status = {
   id: string;
   label: string;
   description: string;
   position: number;
   icon: string;
-  category: StatusCategory;
+  category: StatusCategory[];
   isActive: boolean;
   isVisible: boolean;
   isHiddenFromClient: boolean;
@@ -36,7 +43,7 @@ export type StatusList = {
 };
 
 export type StatusListParams = {
-  /** Si se omite, la respuesta incluye todas las categorías. */
+  /** Si se omite, la respuesta incluye todas las categorías. Un valor deja los estados que lo incluyen. */
   category?: StatusCategory;
 };
 
@@ -52,7 +59,8 @@ export type StatusWrite = {
   description?: string;
   /** Orden en el panel. De 1 a 30. */
   position?: number;
-  category?: StatusWriteCategory;
+  /** Lista completa de categorías. Reemplaza la anterior. */
+  category?: StatusWriteCategory[];
   icon?: string;
   isActive?: boolean;
   isVisible?: boolean;
@@ -68,7 +76,7 @@ export type StatusWrite = {
 export type StatusCreate = StatusWrite & {
   label: string;
   description: string;
-  category: StatusWriteCategory;
+  category: StatusWriteCategory[];
   icon: string;
 };
 

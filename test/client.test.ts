@@ -156,7 +156,7 @@ describe("Traky", () => {
     await client.statuses.create({
       label: "En bodega",
       description: "Llegó",
-      category: "package",
+      category: ["package"],
       icon: "package",
     });
     await client.statuses.update("st_1", { label: "Recibido" });
@@ -509,6 +509,71 @@ describe("Traky", () => {
       "GET /org-api/v1/offices?type=office",
       "GET /org-api/v1/offices?type=warehouse",
     ]);
+  });
+
+  it("envía category como arreglo y lee la lista de la respuesta", async () => {
+    const calls: { method: string; url: string; body: string | null }[] = [];
+    const stored = {
+      id: "st_1",
+      label: "En bodega",
+      description: "Llegó",
+      position: 1,
+      icon: "package",
+      category: ["package", "consolidation"],
+      isActive: true,
+      isVisible: true,
+      isHiddenFromClient: false,
+      warehouseId: null,
+      locationId: null,
+      createdAt: "2026-10-20T15:04:00.000Z",
+      updatedAt: "2026-10-24T12:10:00.000Z",
+    };
+    const client = new Traky({
+      apiKey: "trk_test",
+      fetch: async (input, init) => {
+        const request = new Request(input, init);
+        const url = new URL(request.url);
+        calls.push({
+          method: request.method,
+          url: `${url.pathname}${url.search}`,
+          body: init?.body ? String(init.body) : null,
+        });
+        if (request.method === "GET") {
+          return jsonResponse({ data: [stored] });
+        }
+        if (request.method === "PATCH") {
+          return jsonResponse({ ...stored, category: ["guide"] });
+        }
+        return jsonResponse(stored);
+      },
+    });
+
+    const listed = await client.statuses.list({ category: "guide" });
+    const created = await client.statuses.create({
+      label: "En bodega",
+      description: "Llegó",
+      category: ["package", "fleet"],
+      icon: "package",
+    });
+    const updated = await client.statuses.update("st_1", { category: ["guide"] });
+
+    expect(listed.data[0]?.category).toEqual(["package", "consolidation"]);
+    expect(created.category).toEqual(["package", "consolidation"]);
+    expect(updated.category).toEqual(["guide"]);
+    expect(calls.map((call) => `${call.method} ${call.url}`)).toEqual([
+      "GET /org-api/v1/statuses?category=guide",
+      "POST /org-api/v1/statuses",
+      "PATCH /org-api/v1/statuses/st_1",
+    ]);
+    expect(calls[1]?.body).toBe(
+      JSON.stringify({
+        label: "En bodega",
+        description: "Llegó",
+        category: ["package", "fleet"],
+        icon: "package",
+      }),
+    );
+    expect(calls[2]?.body).toBe(JSON.stringify({ category: ["guide"] }));
   });
 
   it("falla si la petición expira", async () => {

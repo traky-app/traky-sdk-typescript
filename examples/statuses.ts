@@ -12,7 +12,7 @@ for (const status of packages.data) {
 const body: StatusCreate = {
   label: "En bodega",
   description: "El paquete está en la bodega",
-  category: "package",
+  category: ["package"],
   icon: "package",
   position: 2,
 };
