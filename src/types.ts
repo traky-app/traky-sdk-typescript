@@ -444,13 +444,13 @@ export const CONTACT_TYPES = [
 
 export type ContactType = (typeof CONTACT_TYPES)[number];
 
+/** Correo adicional en listas `emails` de cliente o contacto (solo el valor). */
 export type DirectoryEmail = {
-  label?: string;
   value: string;
 };
 
+/** Teléfono adicional en listas `phones`; `channel` distingue WhatsApp de voz. */
 export type DirectoryPhone = {
-  label?: string;
   value: string;
   channel?: "whatsapp" | "phone";
 };
