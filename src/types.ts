@@ -226,10 +226,12 @@ export type PackagePiece = {
 
 /**
  * Campos de `packages.create` y `packages.update`.
- * En el alta hacen falta `registrationDate`, `trackingNumber`, `itemStatusId` y `locationId`.
+ * En el alta hacen falta `registrationDate`, `itemStatusId` y `locationId`.
+ * `trackingNumber` es opcional: si no se envía, el API lo genera.
  */
 export type PackageWrite = {
   registrationDate?: string;
+  /** Si se omite en el alta, el API lo genera. */
   trackingNumber?: string;
   /** Recibo de proveedor (`WHR…`). El paquete no consume la secuencia WR. */
   externalReceiptCode?: string;
@@ -261,19 +263,31 @@ export type PackageWrite = {
   comments?: string;
   /** Nota de bodega. */
   warehouseComments?: string;
+  /** Nota del cliente sobre su envío. */
+  clientComments?: string;
   isConsolidated?: boolean;
   isGrouped?: boolean;
+  /**
+   * Recibo de bodega aún no confirmado.
+   * true al escanear; false al confirmar.
+   */
+  receiptCreationPending?: boolean;
   warehouseFileUrl?: PackageFile[];
+  /** Documentos subidos por el cliente. */
+  clientFilesUrl?: PackageFile[];
+  /** Ids de artículos de tienda ligados al paquete. */
+  storeItemIds?: string[];
+  /** Valores de los campos configurados en Paquetes. */
+  customParameters?: Record<string, string | boolean>;
   /**
    * En un update, copia remitente y destinatario al resto del recibo.
    */
   propagatePartiesToReceiptSiblings?: boolean;
 };
 
-/** Cuerpo de `packages.create`. */
+/** Cuerpo de `packages.create`. El tracking es opcional. */
 export type PackageCreate = PackageWrite & {
   registrationDate: string;
-  trackingNumber: string;
   itemStatusId: string;
   locationId: string;
 };
@@ -290,12 +304,16 @@ export type ReceiptPackageLine = {
   pieces?: number;
   comments?: string;
   warehouseComments?: string;
+  /** Nota del cliente sobre su envío. */
+  clientComments?: string;
   customerId?: string;
   shipperId?: string;
   customerShippingAddressId?: string;
   shipperShippingAddressId?: string;
   packagePieces?: PackagePiece[];
   warehouseFileUrl?: PackageFile[];
+  /** Documentos subidos por el cliente. */
+  clientFilesUrl?: PackageFile[];
 };
 
 /**
@@ -318,6 +336,8 @@ export type ReceiptCreate = {
   volumetricDivisor?: number;
   comments?: string;
   warehouseComments?: string;
+  /** Nota del cliente. Se aplica a las piezas que no traen la suya. */
+  clientComments?: string;
   packages: ReceiptPackageLine[];
 };
 
@@ -348,6 +368,8 @@ export type ReceiptUpdate = {
   volumetricDivisor?: number;
   comments?: string;
   warehouseComments?: string;
+  /** Nota del cliente. Se aplica a las piezas que no traen la suya. */
+  clientComments?: string;
   packages?: ReceiptPackagePatch[];
 };
 

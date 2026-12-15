@@ -471,6 +471,111 @@ describe("Traky", () => {
     expect(calls[1]?.body).toBeNull();
   });
 
+  it("crea un paquete sin tracking y envía la nota del cliente", async () => {
+    const calls: { method: string; url: string; body: string | null }[] = [];
+    const client = new Traky({
+      apiKey: "trk_test",
+      fetch: async (input, init) => {
+        const request = new Request(input, init);
+        calls.push({
+          method: request.method,
+          url: new URL(request.url).pathname,
+          body: init?.body ? String(init.body) : null,
+        });
+        return jsonResponse({ id: "pkg_1" });
+      },
+    });
+
+    const invoice = {
+      name: "factura.pdf",
+      url: "https://files.example/factura.pdf",
+      type: "application/pdf",
+    };
+
+    await client.packages.create({
+      registrationDate: "2026-10-27T00:00:00.000Z",
+      itemStatusId: "st_1",
+      locationId: "loc_1",
+      clientComments: "Dejar en recepción",
+      clientFilesUrl: [invoice],
+      storeItemIds: ["11111111-1111-4111-8111-111111111111"],
+      customParameters: { fragile: true, color: "azul" },
+      receiptCreationPending: true,
+    });
+    await client.packages.update("pkg_1", {
+      clientComments: "Ya revisado",
+      receiptCreationPending: false,
+    });
+    await client.receipts.create({
+      registrationDate: "2026-10-27T00:00:00.000Z",
+      locationId: "loc_1",
+      itemStatusId: "st_1",
+      clientComments: "Nota del recibo",
+      packages: [
+        {
+          trackingNumber: "1Z111",
+          clientComments: "Nota de la pieza",
+          clientFilesUrl: [invoice],
+        },
+      ],
+    });
+    await client.receipts.update("pkg_1", {
+      clientComments: "Nota nueva",
+      packages: [
+        {
+          id: "pkg_2",
+          clientComments: "Pieza revisada",
+          clientFilesUrl: [invoice],
+        },
+      ],
+    });
+
+    expect(calls.map((call) => `${call.method} ${call.url}`)).toEqual([
+      "POST /org-api/v1/packages",
+      "PATCH /org-api/v1/packages/pkg_1",
+      "POST /org-api/v1/receipts",
+      "PATCH /org-api/v1/receipts/pkg_1",
+    ]);
+    expect(JSON.parse(calls[0]?.body ?? "")).toEqual({
+      registrationDate: "2026-10-27T00:00:00.000Z",
+      itemStatusId: "st_1",
+      locationId: "loc_1",
+      clientComments: "Dejar en recepción",
+      clientFilesUrl: [invoice],
+      storeItemIds: ["11111111-1111-4111-8111-111111111111"],
+      customParameters: { fragile: true, color: "azul" },
+      receiptCreationPending: true,
+    });
+    expect(JSON.parse(calls[0]?.body ?? "")).not.toHaveProperty("trackingNumber");
+    expect(JSON.parse(calls[1]?.body ?? "")).toEqual({
+      clientComments: "Ya revisado",
+      receiptCreationPending: false,
+    });
+    expect(JSON.parse(calls[2]?.body ?? "")).toEqual({
+      registrationDate: "2026-10-27T00:00:00.000Z",
+      locationId: "loc_1",
+      itemStatusId: "st_1",
+      clientComments: "Nota del recibo",
+      packages: [
+        {
+          trackingNumber: "1Z111",
+          clientComments: "Nota de la pieza",
+          clientFilesUrl: [invoice],
+        },
+      ],
+    });
+    expect(JSON.parse(calls[3]?.body ?? "")).toEqual({
+      clientComments: "Nota nueva",
+      packages: [
+        {
+          id: "pkg_2",
+          clientComments: "Pieza revisada",
+          clientFilesUrl: [invoice],
+        },
+      ],
+    });
+  });
+
   it("lista estados, sucursales y bodegas", async () => {
     const paths: string[] = [];
     const client = new Traky({

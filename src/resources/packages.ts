@@ -56,7 +56,8 @@ export class PackagesResource {
   /**
    * Crea un paquete.
    *
-   * El cuerpo es `PackageCreate`. Hacen falta fecha, tracking, estado y oficina.
+   * El cuerpo es `PackageCreate`. Hacen falta fecha, estado y oficina.
+   * El tracking es opcional: si no se envía, el API lo genera.
    * Sin `receiptSerialNumber` el API reserva un recibo WR nuevo y este paquete es P1.
    * Para colgar P2 en un recibo ya creado, envía su `receiptSerialNumber` y el índice.
    * Scope: `packages:write` o `organization:read`.
