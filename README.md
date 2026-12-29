@@ -4,7 +4,7 @@ SDK de Node.js para la [API de organización de Traky](https://api.traky.app). A
 
 La documentación está en https://traky.app/docs.
 
-Requiere Node.js 20 o superior. No tiene dependencias de runtime: usa `fetch`.
+Requiere Node.js 22.24, 24.24 o 26.15 en adelante. No tiene dependencias de runtime: usa `fetch`.
 
 ## Instalación
 
