@@ -158,6 +158,15 @@ describe("identidad del cliente", () => {
     });
   });
 
+  it("envía silent en el alta", async () => {
+    const { client, bodies } = clientRecording();
+    await client.customers.create({ firstName: "Ana", silent: true });
+    expect(JSON.parse(bodies[0] ?? "{}")).toEqual({
+      firstName: "Ana",
+      silent: true,
+    });
+  });
+
   it("en un update sin tipo no bloquea el nombre", () => {
     expect(() =>
       assertCustomerIdentityWrite({ firstName: "Ana" }, "update"),

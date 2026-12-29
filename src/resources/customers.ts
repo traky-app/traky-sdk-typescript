@@ -6,6 +6,7 @@ import type {
   CustomerCreate,
   CustomerListParams,
   CustomerWrite,
+  DeletedResource,
   DirectoryPage,
 } from "../types.js";
 
@@ -53,6 +54,7 @@ export class CustomersResource {
    * Pasaporte: `identityNumber`, `firstName` y `lastName`.
    * `createContact: true` o ausente crea un contacto `CONSIGNEE` (consignatario) con esos datos.
    * `createContact: false` crea solo el cliente.
+   * `silent: true` crea la cuenta de portal sin enviar el correo de verificación.
    * Scope: `customers:write` o `organization:read`.
    *
    * @param body - Datos del cliente. Ver `CustomerCreate`.
@@ -81,6 +83,18 @@ export class CustomersResource {
   ): Promise<Customer> {
     assertCustomerIdentityWrite(body, "update");
     return this.http.patch<Customer>(customerPath(id), body, signal);
+  }
+
+  /**
+   * Elimina un cliente.
+   *
+   * Scope: `customers:write`.
+   *
+   * @param id - Id del cliente.
+   * @param signal - Cancela la petición.
+   */
+  delete(id: string, signal?: AbortSignal): Promise<DeletedResource> {
+    return this.http.delete<DeletedResource>(customerPath(id), signal);
   }
 }
 

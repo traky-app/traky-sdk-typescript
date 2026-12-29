@@ -76,6 +76,8 @@ export class TrakyHttp {
         ...this.extraHeaders,
         Authorization: `Bearer ${this.apiKey}`,
         "User-Agent": `${SDK_NAME}/${SDK_VERSION}`,
+        "X-Traky-Client": "sdk-node",
+        "X-Traky-Client-Version": SDK_VERSION,
       };
       if (options.body !== undefined) {
         headers["Content-Type"] = "application/json";

@@ -33,3 +33,4 @@ const created = await traky.customers.create(passport);
 console.log(cedula.identityType, ruc.identityType, created.id);
 const loaded = await traky.customers.retrieve(created.id);
 await traky.customers.update(loaded.id, { city: "Quito" });
+await traky.customers.delete(loaded.id);

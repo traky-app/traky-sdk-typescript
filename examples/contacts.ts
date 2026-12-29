@@ -27,3 +27,4 @@ console.log(page.data.map((row) => row.types));
 
 const loaded = await traky.contacts.retrieve(created.id);
 await traky.contacts.update(loaded.id, { types: ["SHIPPER", "CONSIGNEE"] });
+await traky.contacts.delete(loaded.id);

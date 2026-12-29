@@ -27,6 +27,8 @@ describe("Traky", () => {
     let url = "";
     let authorization: string | null = null;
     let userAgent: string | null = null;
+    let sdkClient: string | null = null;
+    let sdkVersion: string | null = null;
 
     const client = new Traky({
       apiKey: "trk_test",
@@ -36,6 +38,8 @@ describe("Traky", () => {
         url = request.url;
         authorization = request.headers.get("authorization");
         userAgent = request.headers.get("user-agent");
+        sdkClient = request.headers.get("x-traky-client");
+        sdkVersion = request.headers.get("x-traky-client-version");
         return jsonResponse(organization);
       },
     });
@@ -44,6 +48,8 @@ describe("Traky", () => {
     expect(url).toBe("https://api.traky.app/org-api/v1/organization");
     expect(authorization).toBe("Bearer trk_test");
     expect(userAgent).toMatch(/^@traky-app\/sdk\//);
+    expect(sdkClient).toBe("sdk-node");
+    expect(sdkVersion).toMatch(/^\d+\.\d+\.\d+/);
   });
 
   it("solo llama organización, todos los paquetes y paquetes de Misiil", async () => {
@@ -188,10 +194,12 @@ describe("Traky", () => {
     await client.customers.retrieve("cus_1");
     await client.customers.create({ firstName: "Ana", createContact: false });
     await client.customers.update("cus_1", { lastName: "Paz" });
+    await client.customers.delete("cus_1");
     await client.contacts.list();
     await client.contacts.retrieve("con_1");
     await client.contacts.create({ firstName: "Luis", types: ["SHIPPER"] });
     await client.contacts.update("con_1", { types: ["CONSIGNEE"] });
+    await client.contacts.delete("con_1");
 
     expect(calls.map((call) => `${call.method} ${call.url}`)).toEqual([
       "GET /org-api/v1/organization",
@@ -218,10 +226,12 @@ describe("Traky", () => {
       "GET /org-api/v1/customers/cus_1",
       "POST /org-api/v1/customers",
       "PATCH /org-api/v1/customers/cus_1",
+      "DELETE /org-api/v1/customers/cus_1",
       "GET /org-api/v1/contacts",
       "GET /org-api/v1/contacts/con_1",
       "POST /org-api/v1/contacts",
       "PATCH /org-api/v1/contacts/con_1",
+      "DELETE /org-api/v1/contacts/con_1",
     ]);
   });
 
@@ -327,12 +337,12 @@ describe("Traky", () => {
       Object.getOwnPropertyNames(Object.getPrototypeOf(client.customers))
         .filter((name) => name !== "constructor")
         .sort(),
-    ).toEqual(["create", "list", "retrieve", "update"]);
+    ).toEqual(["create", "delete", "list", "retrieve", "update"]);
     expect(
       Object.getOwnPropertyNames(Object.getPrototypeOf(client.contacts))
         .filter((name) => name !== "constructor")
         .sort(),
-    ).toEqual(["create", "list", "retrieve", "update"]);
+    ).toEqual(["create", "delete", "list", "retrieve", "update"]);
 
     await client.customers.list({
       page: 2,
@@ -342,23 +352,27 @@ describe("Traky", () => {
     await client.customers.retrieve("cus 1");
     await client.customers.create({ firstName: "Ana" });
     await client.customers.update("cus_1", { lastName: "Paz" });
+    await client.customers.delete("cus_1");
     await client.contacts.list({ linked: false, clientId: "cus_1" });
     await client.contacts.create({ firstName: "Luis", clientId: "cus_1" });
     await client.contacts.update("con_1", { clientId: null });
     await client.contacts.retrieve("con_1");
+    await client.contacts.delete("con_1");
 
     expect(calls.map((call) => `${call.method} ${call.url}`)).toEqual([
       "GET /org-api/v1/customers?page=2&isActive=true&types=CLIENT%2CSHIPPER",
       "GET /org-api/v1/customers/cus%201",
       "POST /org-api/v1/customers",
       "PATCH /org-api/v1/customers/cus_1",
+      "DELETE /org-api/v1/customers/cus_1",
       "GET /org-api/v1/contacts?linked=false&clientId=cus_1",
       "POST /org-api/v1/contacts",
       "PATCH /org-api/v1/contacts/con_1",
       "GET /org-api/v1/contacts/con_1",
+      "DELETE /org-api/v1/contacts/con_1",
     ]);
     expect(calls[2]?.body).toBe(JSON.stringify({ firstName: "Ana" }));
-    expect(calls[6]?.body).toBe(JSON.stringify({ clientId: null }));
+    expect(calls[7]?.body).toBe(JSON.stringify({ clientId: null }));
   });
 
   it("traduce el error de Nest", async () => {
@@ -394,12 +408,16 @@ describe("Traky", () => {
         Authorization: "Bearer otro",
         "Content-Type": "text/plain",
         "X-Request-Id": "req_1",
+        "X-Traky-Client": "otro",
+        "X-Traky-Client-Version": "0.0.0",
       },
       fetch: async (input, init) => {
         const request = new Request(input, init);
         authorization = request.headers.get("authorization");
         contentType = request.headers.get("content-type");
         expect(request.headers.get("x-request-id")).toBe("req_1");
+        expect(request.headers.get("x-traky-client")).toBe("sdk-node");
+        expect(request.headers.get("x-traky-client-version")).not.toBe("0.0.0");
         return jsonResponse({ id: "pkg_1" });
       },
     });

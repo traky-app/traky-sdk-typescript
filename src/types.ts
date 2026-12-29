@@ -503,7 +503,7 @@ export type DeletedResource = {
 
 /**
  * Cliente de la organización.
- * `GET/POST /org-api/v1/customers` y `GET/PATCH /org-api/v1/customers/:id`.
+ * `GET/POST /org-api/v1/customers` y `GET/PATCH/DELETE /org-api/v1/customers/:id`.
  */
 export type Customer = {
   id: string;
@@ -582,6 +582,11 @@ export type CustomerCreate = CustomerWrite & {
    * `false`: crea solo el cliente.
    */
   createContact?: boolean;
+  /**
+   * `true`: crea el cliente y la cuenta de portal sin enviar el correo de verificación.
+   * Ausente o `false`: el alta nueva envía ese correo.
+   */
+  silent?: boolean;
 };
 
 export type CustomerListParams = {
