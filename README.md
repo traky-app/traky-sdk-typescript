@@ -31,6 +31,7 @@ import {
 
 const traky = new Traky({
   apiKey: process.env.TRAKY_API_KEY!,
+  environment: "production",
 });
 
 const organization = await traky.organization.retrieve();
@@ -108,7 +109,23 @@ Un recibo es el grupo de paquetes que comparten código. `receipts.create` recib
 
 La API también acepta la key en el header `X-Api-Key`; este SDK envía `Authorization: Bearer`.
 
-### Entorno local
+### Entorno
+
+`environment` elige el dominio. Por defecto es `production`.
+
+| `environment` | URL |
+| --- | --- |
+| `production` | `https://api.traky.app` |
+| `development` | `https://api.traky.dev` |
+
+```ts
+const traky = new Traky({
+  apiKey: process.env.TRAKY_API_KEY!,
+  environment: "development",
+});
+```
+
+Para un API local, `baseUrl` pisa el entorno:
 
 ```ts
 const traky = new Traky({

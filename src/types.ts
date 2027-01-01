@@ -697,10 +697,20 @@ export type QueryValue = string | number | boolean | null | undefined;
 
 export type Query = Record<string, QueryValue>;
 
+/** Entorno del API. `production` usa `api.traky.app`. `development` usa `api.traky.dev`. */
+export const TRAKY_ENVIRONMENTS = ["production", "development"] as const;
+
+export type TrakyEnvironment = (typeof TRAKY_ENVIRONMENTS)[number];
+
 export type TrakyClientOptions = {
   /** Secreto de la API key de organización. Prefijo `trk_`. */
   apiKey: string;
-  /** Por defecto `https://api.traky.app`. */
+  /**
+   * Entorno del API. Por defecto `production` (`https://api.traky.app`).
+   * `development` apunta a `https://api.traky.dev`.
+   */
+  environment?: TrakyEnvironment;
+  /** Pisa `environment`. Úsalo para un API local, por ejemplo `http://localhost:4000`. */
   baseUrl?: string;
   /** Sustituye `fetch` global. Útil en tests. */
   fetch?: typeof fetch;

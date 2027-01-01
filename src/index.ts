@@ -1,8 +1,20 @@
 export { Traky } from "./client.js";
 export { TrakyApiError, TrakyError } from "./errors.js";
-export { DEFAULT_BASE_URL } from "./http.js";
+export {
+  DEFAULT_BASE_URL,
+  DEFAULT_ENVIRONMENT,
+  DEVELOPMENT_BASE_URL,
+  PRODUCTION_BASE_URL,
+} from "./http.js";
 export { SDK_NAME, SDK_VERSION } from "./version.js";
-export { ACCOUNT_TYPES, CONTACT_TYPES, CUSTOMER_TYPES, OFFICE_TYPES, STATUS_CATEGORIES } from "./types.js";
+export {
+  ACCOUNT_TYPES,
+  CONTACT_TYPES,
+  CUSTOMER_TYPES,
+  OFFICE_TYPES,
+  STATUS_CATEGORIES,
+  TRAKY_ENVIRONMENTS,
+} from "./types.js";
 export type {
   AccountType,
   Contact,
@@ -55,4 +67,5 @@ export type {
   Warehouse,
   WarehouseList,
   TrakyClientOptions,
+  TrakyEnvironment,
 } from "./types.js";

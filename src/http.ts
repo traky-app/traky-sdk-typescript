@@ -1,8 +1,21 @@
 import { TrakyApiError, TrakyError } from "./errors.js";
-import type { Query, TrakyClientOptions } from "./types.js";
+import {
+  TRAKY_ENVIRONMENTS,
+  type Query,
+  type TrakyClientOptions,
+  type TrakyEnvironment,
+} from "./types.js";
 import { SDK_NAME, SDK_VERSION } from "./version.js";
 
-export const DEFAULT_BASE_URL = "https://api.traky.app";
+export const PRODUCTION_BASE_URL = "https://api.traky.app";
+export const DEVELOPMENT_BASE_URL = "https://api.traky.dev";
+export const DEFAULT_BASE_URL = PRODUCTION_BASE_URL;
+export const DEFAULT_ENVIRONMENT: TrakyEnvironment = "production";
+
+const BASE_URL_BY_ENVIRONMENT: Record<TrakyEnvironment, string> = {
+  production: PRODUCTION_BASE_URL,
+  development: DEVELOPMENT_BASE_URL,
+};
 
 const DEFAULT_TIMEOUT_MS = 30_000;
 
@@ -33,7 +46,7 @@ export class TrakyHttp {
     }
 
     this.apiKey = apiKey;
-    this.baseUrl = (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, "");
+    this.baseUrl = resolveBaseUrl(options);
     this.fetchImpl = options.fetch ?? globalThis.fetch.bind(globalThis);
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.extraHeaders = options.headers ?? {};
@@ -113,6 +126,22 @@ export class TrakyHttp {
       options.signal?.removeEventListener("abort", onParentAbort);
     }
   }
+}
+
+export function resolveBaseUrl(options: {
+  environment?: TrakyEnvironment;
+  baseUrl?: string;
+}): string {
+  const explicit = options.baseUrl?.trim();
+  if (explicit) return explicit.replace(/\/+$/, "");
+
+  const environment = options.environment ?? DEFAULT_ENVIRONMENT;
+  if (!(TRAKY_ENVIRONMENTS as readonly string[]).includes(environment)) {
+    throw new TrakyError(
+      "environment tiene que ser `production` o `development`.",
+    );
+  }
+  return BASE_URL_BY_ENVIRONMENT[environment];
 }
 
 function normalizePath(path: string): string {

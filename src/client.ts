@@ -38,7 +38,7 @@ export class Traky {
   readonly #http: TrakyHttp;
 
   /**
-   * @param options - `apiKey` con prefijo `trk_`. `baseUrl` solo si no es producción.
+   * @param options - `apiKey` con prefijo `trk_`. `environment` elige producción o desarrollo. `baseUrl` pisa esa URL.
    */
   constructor(options: TrakyClientOptions) {
     this.#http = new TrakyHttp(options);
