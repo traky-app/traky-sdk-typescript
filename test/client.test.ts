@@ -594,6 +594,66 @@ describe("Traky", () => {
     });
   });
 
+  it("lee y actualiza customParameters del paquete", async () => {
+    const stored = {
+      id: "pkg_1",
+      customParameters: {
+        fragile: true,
+        color: "azul",
+        receiptCustomParameters: { sello: "R-1" },
+      },
+    };
+    const calls: { method: string; url: string; body: string | null }[] = [];
+    const client = new Traky({
+      apiKey: "trk_test",
+      fetch: async (input, init) => {
+        const request = new Request(input, init);
+        calls.push({
+          method: request.method,
+          url: new URL(request.url).pathname,
+          body: init?.body ? String(init.body) : null,
+        });
+        if (request.method === "GET" && new URL(request.url).pathname === "/org-api/v1/packages") {
+          return jsonResponse({
+            data: [stored],
+            total: 1,
+            exportedAt: "2026-10-27T00:00:00.000Z",
+          });
+        }
+        return jsonResponse(stored);
+      },
+    });
+
+    const listed = await client.packages.list();
+    const retrieved = await client.packages.retrieve("pkg_1");
+    const created = await client.packages.create({
+      registrationDate: "2026-10-27T00:00:00.000Z",
+      itemStatusId: "st_1",
+      locationId: "loc_1",
+      customParameters: { fragile: true, color: "azul" },
+    });
+    const updated = await client.packages.update("pkg_1", {
+      customParameters: {
+        color: "rojo",
+        receiptCustomParameters: { sello: "R-2" },
+      },
+    });
+
+    expect(listed.data[0]?.customParameters).toEqual(stored.customParameters);
+    expect(retrieved.customParameters).toEqual(stored.customParameters);
+    expect(created.customParameters).toEqual(stored.customParameters);
+    expect(updated.customParameters).toEqual(stored.customParameters);
+    expect(JSON.parse(calls[2]?.body ?? "")).toMatchObject({
+      customParameters: { fragile: true, color: "azul" },
+    });
+    expect(JSON.parse(calls[3]?.body ?? "")).toEqual({
+      customParameters: {
+        color: "rojo",
+        receiptCustomParameters: { sello: "R-2" },
+      },
+    });
+  });
+
   it("lista estados, sucursales y bodegas", async () => {
     const paths: string[] = [];
     const client = new Traky({

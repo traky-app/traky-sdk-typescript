@@ -1,4 +1,4 @@
 /** Versión publicada del paquete. Mantenerla igual que `package.json`. */
-export const SDK_VERSION = "1.6.0";
+export const SDK_VERSION = "1.7.0";
 
 export const SDK_NAME = "@traky-app/sdk";

@@ -21,9 +21,14 @@ const created = await traky.packages.create({
   locationId: office.id,
   weight: 1,
   comments: "Ejemplo del SDK",
+  customParameters: { fragile: true, color: "azul" },
 });
-console.log(created.receiptNumber, created.packageNumber);
+console.log(created.receiptNumber, created.packageNumber, created.customParameters);
 
 const one = await traky.packages.retrieve(created.id);
-await traky.packages.update(one.id, { warehouseComments: "Ejemplo SDK" });
+console.log(one.customParameters);
+await traky.packages.update(one.id, {
+  warehouseComments: "Ejemplo SDK",
+  customParameters: { color: "rojo" },
+});
 await traky.packages.delete(one.id);

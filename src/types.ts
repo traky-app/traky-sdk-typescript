@@ -131,6 +131,17 @@ export type WarehouseList = {
 /** Prefijo interno del recibo. Hoy el único tipo es WR. */
 export type PackageType = "WR";
 
+/** Valor de un campo configurado en Paquetes o Recibos. */
+export type CustomParameterValue = string | boolean;
+
+/**
+ * Valores de los campos configurados.
+ * Las claves planas son del paquete. `receiptCustomParameters` guarda las del recibo.
+ */
+export type PackageCustomParameters = {
+  [key: string]: CustomParameterValue | Record<string, CustomParameterValue>;
+};
+
 export type PackageParty = {
   id: string;
   firstName: string | null;
@@ -178,6 +189,8 @@ export type Package = {
   comments: string | null;
   /** Nota de bodega. En Misiil es la columna Nota. */
   warehouseComments: string | null;
+  /** Valores de los campos configurados en Paquetes. */
+  customParameters: PackageCustomParameters | null;
   isConsolidated: boolean;
   isGrouped: boolean;
   guideId: string | null;
@@ -278,7 +291,7 @@ export type PackageWrite = {
   /** Ids de artículos de tienda ligados al paquete. */
   storeItemIds?: string[];
   /** Valores de los campos configurados en Paquetes. */
-  customParameters?: Record<string, string | boolean>;
+  customParameters?: PackageCustomParameters;
   /**
    * En un update, copia remitente y destinatario al resto del recibo.
    */
